@@ -5,6 +5,12 @@
 
 Canvas canvas = {0};
 
+static bool CheckHover(Rectangle pixel) {
+    Vector2 mouse = GetMousePosition();
+
+    return CheckCollisionPointRec(mouse, pixel);
+}
+
 void InitCanvas(int w, int h) {
     canvas.w = w;
     canvas.h = h;
@@ -17,7 +23,7 @@ void InitCanvas(int w, int h) {
         canvas.pixels[i] = malloc(sizeof(Pixel)*w);
 
         for(int j = 0; j < w; j++) {
-            Pixel pixel = {(Rectangle){j*rec_w + TOOLBAR_WIDTH, i*rec_h, rec_w, rec_h}, RAYWHITE};
+            Pixel pixel = {(Rectangle){j*rec_w + TOOLBAR_WIDTH, i*rec_h, rec_w, rec_h}, RAYWHITE, true};
             canvas.pixels[i][j] = pixel;
         }
     }
@@ -31,6 +37,9 @@ void DrawCanvas() {
     for(int i = 0; i < canvas.h; i++) {
         for(int j = 0; j < canvas.w; j++) {
             Pixel pixel = canvas.pixels[i][j];
+            if(CheckHover(pixel.rec) && pixel.blank) {
+                pixel.color = (Color){55, 55, 55, 127};
+            }
             DrawRectangleRec(pixel.rec, pixel.color);
         }
     }

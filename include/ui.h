@@ -6,6 +6,7 @@
 typedef struct Pixel {
     Rectangle rec;
     Color color;
+    bool blank;
 } Pixel;
 
 typedef struct Canvas {
