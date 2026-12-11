@@ -1,10 +1,17 @@
 #ifndef _UI_H_
 #define _UI_H_
 
+#include <raylib.h>
+
+typedef struct Pixel {
+    Rectangle rec;
+    Color color;
+} Pixel;
+
 typedef struct Canvas {
     int w;
     int h;
-    Color **pixels;
+    Pixel **pixels;
 } Canvas;
 
 extern Canvas canvas;
