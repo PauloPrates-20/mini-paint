@@ -37,8 +37,10 @@ void DrawCanvas() {
     for(int i = 0; i < canvas.h; i++) {
         for(int j = 0; j < canvas.w; j++) {
             Pixel pixel = canvas.pixels[i][j];
-            if(CheckHover(pixel.rec) && pixel.blank) {
-                pixel.color = (Color){55, 55, 55, 127};
+            if(CheckHover(pixel.rec)) {
+                if(pixel.blank && tool == BRUSH || tool == ERASER) {
+                    pixel.color = (Color){55, 55, 55, 127};
+                }
             }
             DrawRectangleRec(pixel.rec, pixel.color);
         }
