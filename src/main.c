@@ -2,6 +2,7 @@
 #include <raylib.h>
 #include "defs.h"
 #include "ui.h"
+#include "paint.h"
 
 int main(void) {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE);
@@ -9,6 +10,16 @@ int main(void) {
     InitCanvas(10, 10);
 
     while(!WindowShouldClose()) {
+        // Update
+        if(GetKeyPressed()) {
+            ChangeTool();
+        }
+
+        if(IsMouseButtonDown(MOUSE_LEFT_BUTTON)) {
+            Paint();
+        }
+
+        // Draw
         BeginDrawing();
             ClearBackground(RAYWHITE);
             DrawToolbar();

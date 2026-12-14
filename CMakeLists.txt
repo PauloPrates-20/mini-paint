@@ -24,7 +24,8 @@ endif()
 # Our Project
 set(SOURCES
     src/main.c
-    src/ui.c)
+    src/ui.c
+    src/paint.c)
 add_executable(${PROJECT_NAME} ${SOURCES})
 #set(raylib_VERBOSE 1)
 target_link_libraries(${PROJECT_NAME} raylib)

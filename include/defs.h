@@ -1,6 +1,8 @@
 #ifndef _DEFS_H_
 #define _DEFS_H_
 
+#include <raylib.h>
+
 #define WINDOW_TITLE ((const char*)"Mini Paint")
 #define WINDOW_WIDTH ((int)640)
 #define WINDOW_HEIGHT WINDOW_WIDTH
@@ -8,5 +10,12 @@
 #define TOOLBAR_HEIGHT WINDOW_HEIGHT
 #define CANVAS_WIDTH (WINDOW_WIDTH - TOOLBAR_WIDTH)
 #define CANVAS_HEIGHT WINDOW_HEIGHT
+
+typedef enum Tools {
+    BRUSH = KEY_B,
+    ERASER = KEY_E,
+} Tools;
+
+extern Tools tool;
 
 #endif // _DEFS_H_
