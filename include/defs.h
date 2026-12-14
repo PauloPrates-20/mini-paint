@@ -17,6 +17,7 @@
 typedef enum Tools {
     BRUSH = KEY_B,
     ERASER = KEY_E,
+    TOOL_COUNT = 2,
 } Tools;
 
 extern Tools tool;

@@ -12,6 +12,15 @@ void ChangeTool() {
     }
 }
 
+void SelectTool() {
+    Vector2 mouse = GetMousePosition();
+    if(CheckCollisionPointRec(mouse, brush_tool.rec)) {
+        tool = BRUSH;
+    } else if(CheckCollisionPointRec(mouse, eraser_tool.rec)) {
+        tool = ERASER;
+    }
+}
+
 void Paint() {
     Vector2 mouse = GetMousePosition(); 
 

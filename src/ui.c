@@ -3,11 +3,6 @@
 #include "ui.h"
 #include <stdlib.h>
 
-typedef struct ToolIcon {
-    Texture2D sprite;
-    Vector2 pos;
-} ToolIcon;
-
 Canvas canvas = {0};
 ToolIcon brush_tool = {0};
 ToolIcon eraser_tool = {0};
@@ -39,12 +34,12 @@ void InitCanvas(int w, int h) {
 void InitToolbar() {
     Image img = LoadImage("assets/pencil.png");
     brush_tool.sprite = LoadTextureFromImage(img);
-    brush_tool.pos = (Vector2){0, 0};
+    brush_tool.rec = (Rectangle){0, 0, TARGET_SPRITE_SIZE_PX, TARGET_SPRITE_SIZE_PX};
     UnloadImage(img);
 
     img = LoadImage("assets/eraser.png");
     eraser_tool.sprite = LoadTextureFromImage(img);
-    eraser_tool.pos = (Vector2){0, TARGET_SPRITE_SIZE_PX};
+    eraser_tool.rec = (Rectangle){0, TARGET_SPRITE_SIZE_PX, TARGET_SPRITE_SIZE_PX, TARGET_SPRITE_SIZE_PX};
     UnloadImage(img);
 }
 
@@ -52,8 +47,8 @@ void DrawToolbar() {
     // Toolbar
     DrawLine(TOOLBAR_WIDTH, 0, TOOLBAR_WIDTH, TOOLBAR_HEIGHT, BLACK);
     float icon_scale = (float)(TARGET_SPRITE_SIZE_PX)/(SPRITE_SIZE_PX);
-    DrawTextureEx(brush_tool.sprite, brush_tool.pos, 0.0f, icon_scale, WHITE);
-    DrawTextureEx(eraser_tool.sprite, eraser_tool.pos, 0.0f, icon_scale, WHITE);
+    DrawTextureEx(brush_tool.sprite, (Vector2){brush_tool.rec.x, brush_tool.rec.y}, 0.0f, icon_scale, WHITE);
+    DrawTextureEx(eraser_tool.sprite, (Vector2){eraser_tool.rec.x, eraser_tool.rec.y}, 0.0f, icon_scale, WHITE);
     
     // Tool text
     DrawLine(TOOLBAR_WIDTH, CANVAS_HEIGHT, WINDOW_WIDTH, CANVAS_HEIGHT, BLACK);
@@ -72,4 +67,14 @@ void DrawCanvas() {
             DrawRectangleRec(pixel.rec, pixel.color);
         }
     }
+}
+
+void UpdateMousePointer() {
+    Vector2 mouse = GetMousePosition();
+    if(CheckCollisionPointRec(mouse, brush_tool.rec) || CheckCollisionPointRec(mouse, eraser_tool.rec)) {
+        SetMouseCursor(MOUSE_CURSOR_POINTING_HAND);
+        return;
+    }
+
+    SetMouseCursor(MOUSE_CURSOR_DEFAULT);
 }

@@ -3,5 +3,6 @@
 
 void Paint();
 void ChangeTool();
+void SelectTool();
 
 #endif // _PAINT_H_

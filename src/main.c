@@ -17,8 +17,11 @@ int main(void) {
         }
 
         if(IsMouseButtonDown(MOUSE_LEFT_BUTTON)) {
+            SelectTool();
             Paint();
         }
+
+        UpdateMousePointer();
 
         // Draw
         BeginDrawing();
