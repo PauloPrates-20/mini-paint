@@ -11,6 +11,9 @@
 #define CANVAS_WIDTH (WINDOW_WIDTH - TOOLBAR_WIDTH)
 #define CANVAS_HEIGHT (WINDOW_HEIGHT - TOOLBAR_WIDTH)
 
+#define SPRITE_SIZE_PX ((int)20)
+#define TARGET_SPRITE_SIZE_PX ((int)40)
+
 typedef enum Tools {
     BRUSH = KEY_B,
     ERASER = KEY_E,

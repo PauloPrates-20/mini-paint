@@ -7,7 +7,8 @@
 int main(void) {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE);
     SetTargetFPS(60);
-    InitCanvas(10, 10);
+    InitToolbar();
+    InitCanvas(16, 16);
 
     while(!WindowShouldClose()) {
         // Update

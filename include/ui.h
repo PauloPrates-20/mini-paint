@@ -20,5 +20,6 @@ extern Canvas canvas;
 void DrawToolbar();
 void DrawCanvas();
 void InitCanvas(int w, int h);
+void InitToolbar();
 
 #endif // _UI_H_

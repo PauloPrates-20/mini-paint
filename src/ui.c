@@ -3,7 +3,14 @@
 #include "ui.h"
 #include <stdlib.h>
 
+typedef struct ToolIcon {
+    Texture2D sprite;
+    Vector2 pos;
+} ToolIcon;
+
 Canvas canvas = {0};
+ToolIcon brush_tool = {0};
+ToolIcon eraser_tool = {0};
 
 static bool CheckHover(Rectangle pixel) {
     Vector2 mouse = GetMousePosition();
@@ -29,8 +36,26 @@ void InitCanvas(int w, int h) {
     }
 }
 
+void InitToolbar() {
+    Image img = LoadImage("assets/pencil.png");
+    brush_tool.sprite = LoadTextureFromImage(img);
+    brush_tool.pos = (Vector2){0, 0};
+    UnloadImage(img);
+
+    img = LoadImage("assets/eraser.png");
+    eraser_tool.sprite = LoadTextureFromImage(img);
+    eraser_tool.pos = (Vector2){0, TARGET_SPRITE_SIZE_PX};
+    UnloadImage(img);
+}
+
 void DrawToolbar() {
+    // Toolbar
     DrawLine(TOOLBAR_WIDTH, 0, TOOLBAR_WIDTH, TOOLBAR_HEIGHT, BLACK);
+    float icon_scale = (float)(TARGET_SPRITE_SIZE_PX)/(SPRITE_SIZE_PX);
+    DrawTextureEx(brush_tool.sprite, brush_tool.pos, 0.0f, icon_scale, WHITE);
+    DrawTextureEx(eraser_tool.sprite, eraser_tool.pos, 0.0f, icon_scale, WHITE);
+    
+    // Tool text
     DrawLine(TOOLBAR_WIDTH, CANVAS_HEIGHT, WINDOW_WIDTH, CANVAS_HEIGHT, BLACK);
     DrawText(TextFormat("Tool: %s", (tool == BRUSH)? "Brush" : "Eraser"), TOOLBAR_WIDTH + 10, CANVAS_HEIGHT + 10, 25, BLACK);
 }
