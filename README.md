@@ -1,0 +1,31 @@
+# C - Raylib Mini Paint Tool
+
+A simple project that aims to draw on a canvas with the mouse made with raylib in C.
+
+## Building
+
+### Dependencies
+
+- Cmake
+- A C compiler (GCC, MSVC)
+
+### Compilation
+
+run:
+`./build.sh`
+
+or
+
+```sh
+cmake -B build
+cmake --build build --parallel
+```
+
+## Usage
+
+Select a tool either by clicking on the toolbar or by pressing the corresponding key:
+
+- B = Brush
+- E = Eraser
+
+Then click on the canvas to Draw.
