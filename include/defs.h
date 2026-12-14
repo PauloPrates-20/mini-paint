@@ -14,12 +14,21 @@
 #define SPRITE_SIZE_PX ((int)20)
 #define TARGET_SPRITE_SIZE_PX ((int)40)
 
+#define FILE_NAME_MAX ((int)16)
+
 typedef enum Tools {
     BRUSH = KEY_B,
     ERASER = KEY_E,
     TOOL_COUNT = 2,
 } Tools;
 
+typedef enum States {
+    DRAWING,
+    SAVING,
+} States;
+
 extern Tools tool;
+extern States state;
+extern char fileName[FILE_NAME_MAX];
 
 #endif // _DEFS_H_

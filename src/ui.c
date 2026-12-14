@@ -52,7 +52,12 @@ void DrawToolbar() {
     
     // Tool text
     DrawLine(TOOLBAR_WIDTH, CANVAS_HEIGHT, WINDOW_WIDTH, CANVAS_HEIGHT, BLACK);
-    DrawText(TextFormat("Tool: %s", (tool == BRUSH)? "Brush" : "Eraser"), TOOLBAR_WIDTH + 10, CANVAS_HEIGHT + 10, 25, BLACK);
+    if(state == DRAWING) {
+        DrawText(TextFormat("Tool: %s", (tool == BRUSH)? "Brush" : "Eraser"), TOOLBAR_WIDTH + 10, CANVAS_HEIGHT + 10, 25, BLACK);
+    } else {
+        DrawText("File: ", TOOLBAR_WIDTH + 10, CANVAS_HEIGHT + 10, 25, BLACK);
+        DrawText(TextFormat("%s", fileName), TOOLBAR_WIDTH + 58, CANVAS_HEIGHT + 10, 25, BLACK);
+    }
 }
 
 void DrawCanvas() {
