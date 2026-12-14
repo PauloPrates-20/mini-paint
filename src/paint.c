@@ -20,7 +20,7 @@ void Paint() {
             Pixel *pixel = &canvas.pixels[i][j];
             if(CheckCollisionPointRec(mouse, pixel->rec)) {
                 pixel->color = (tool == BRUSH)? BLACK : RAYWHITE;
-                pixel->blank = false;
+                pixel->blank = (tool == BRUSH)? false : true;
             }
         }
     }

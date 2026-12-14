@@ -38,7 +38,7 @@ void DrawCanvas() {
         for(int j = 0; j < canvas.w; j++) {
             Pixel pixel = canvas.pixels[i][j];
             if(CheckHover(pixel.rec)) {
-                if(pixel.blank && tool == BRUSH || tool == ERASER) {
+                if((pixel.blank && tool == BRUSH) || (!pixel.blank && tool == ERASER)) {
                     pixel.color = (Color){55, 55, 55, 127};
                 }
             }
