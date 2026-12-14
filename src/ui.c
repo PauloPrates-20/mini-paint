@@ -31,6 +31,8 @@ void InitCanvas(int w, int h) {
 
 void DrawToolbar() {
     DrawLine(TOOLBAR_WIDTH, 0, TOOLBAR_WIDTH, TOOLBAR_HEIGHT, BLACK);
+    DrawLine(TOOLBAR_WIDTH, CANVAS_HEIGHT, WINDOW_WIDTH, CANVAS_HEIGHT, BLACK);
+    DrawText(TextFormat("Tool: %s", (tool == BRUSH)? "Brush" : "Eraser"), TOOLBAR_WIDTH + 10, CANVAS_HEIGHT + 10, 25, BLACK);
 }
 
 void DrawCanvas() {
