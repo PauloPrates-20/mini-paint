@@ -12,7 +12,15 @@ A simple project that aims to draw on a canvas with the mouse made with raylib i
 ### Compilation
 
 run:
-`./build.sh`
+```sh
+./build.sh
+```
+
+If it doesn't have permission to run:
+
+```sh
+chmod +x build.sh
+```
 
 or
 
