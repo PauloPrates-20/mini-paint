@@ -185,7 +185,8 @@ void SaveDrawing(char *fileName) {
     };
 
     // IDAT bytes
-    uint8_t *IDAT_Bytes = malloc(12 + IDAT_Chunk.len);
+    size_t IDAT_Total = 12 + IDAT_Chunk.len;
+    uint8_t *IDAT_Bytes = malloc(IDAT_Total);
     pos = 0;
     pos = put_u32(IDAT_Bytes, pos, IDAT_Chunk.len);
     memcpy(IDAT_Bytes + pos, IDAT_Chunk.type, 4);
@@ -213,7 +214,7 @@ void SaveDrawing(char *fileName) {
     if(f != NULL) {
         fwrite(signature, 1, sizeof(signature), f);
         fwrite(IHDR_Bytes, 1, sizeof(IHDR_Bytes), f);
-        fwrite(IDAT_Bytes, 1, sizeof(IDAT_Bytes), f);
+        fwrite(IDAT_Bytes, 1, IDAT_Total, f);
         fwrite(IEND_Bytes, 1, sizeof(IEND_Bytes), f);
         fclose(f);
     } else {
