@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <raylib.h>
 #include <stdint.h>
+#include <stdio.h>
 #include "defs.h"
 #include "ui.h"
 #include "paint.h"
@@ -10,11 +11,18 @@ States state = DRAWING;
 uint8_t written = 0;
 char fileName[FILE_NAME_MAX + 4] = "\0";
 
-int main(void) {
+int main(int argc, char **argv) {
+    if(argc > 3) {
+        perror("2 argument limit exceeded!\nPlease input only width and/or height.\n");
+        return -1;
+    }
+    const int CANVAS_W = (argc > 1)? (atoi(argv[1]))? atoi(argv[1]) : 16 : 16;
+    const int CANVAS_H = (argc > 2)? (atoi(argv[2]))? atoi(argv[2]) : 16 : 16;
+
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE);
     SetTargetFPS(60);
     InitToolbar();
-    InitCanvas(16, 16);
+    InitCanvas(CANVAS_W, CANVAS_H);
 
     while(!WindowShouldClose()) {
         // Update
