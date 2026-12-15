@@ -17,23 +17,20 @@ typedef struct IHDR {
     uint8_t interlace_method; // 1 byte
 } IHDR; // 13 bytes
 
+typedef struct ZlibStream {
+    uint16_t header;    // 2 bytes
+    uint8_t block;      // 1 byte
+    uint16_t len;       // 2 bytes
+    uint16_t nlen;      // 2 bytes
+    uint32_t adler32;   // 4 bytes
+} ZlibStream;           // 11 bytes
+
 typedef struct Chunk {
     uint32_t len; // 4 bytes
     char type[4]; // 4 bytes
 } Chunk; // 12 bytes
 // IHDR 25 bytes;
 // IEND 12 bytes;
-
-typedef struct PixelData {
-    uint8_t r;
-    uint8_t g;
-    uint8_t b;
-} PixelData;
-
-typedef struct Scanline {
-    uint8_t filter;
-    PixelData *pixels;
-} Scanline;
 
 static size_t put_u8(uint8_t *buf, size_t pos, uint8_t v) {
     buf[pos] = v;
@@ -70,9 +67,19 @@ static uint32_t crc32(uint8_t *buf, size_t len) {
     return crc ^ 0xFFFFFFFF;
 }
 
+static uint32_t adler32(uint8_t *buf, size_t len) {
+    uint32_t a = 1, b = 0;
+    for(size_t i = 0; i < len; i++) {
+        a = (a + buf[i]) % 65521;
+        b = (b + a) % 65521;
+    }
+
+    return (b << 16) | a;
+}
+
 void SaveDrawing(char *fileName) {
     strcat(fileName, ".png");
-    printf("[INFO] File name: %s\n", fileName);
+    // printf("[INFO] File name: %s\n", fileName);
 
     // Signature as per the PNG format specification
     uint8_t signature[8] = {137, 80, 78, 71, 13, 10, 26, 10};
@@ -96,9 +103,8 @@ void SaveDrawing(char *fileName) {
     size_t pos = 0;
     uint8_t IHDR_Bytes[25] = {0};
     pos = put_u32(IHDR_Bytes, pos, IHDR_Chunk.len);
-    for(int i = 0; i < 4; i++) {
-        IHDR_Bytes[pos++] = IHDR_Chunk.type[i];
-    }
+    memcpy(IHDR_Bytes + pos, IHDR_Chunk.type, 4);
+    pos += 4;
     pos = put_u32(IHDR_Bytes, pos, IHDR_Data.width);
     pos = put_u32(IHDR_Bytes, pos, IHDR_Data.height);
     pos = put_u8(IHDR_Bytes, pos, IHDR_Data.bit_depth);
@@ -123,25 +129,9 @@ void SaveDrawing(char *fileName) {
     pos = 0;
     uint8_t IEND_Bytes[12] = {0};
     pos = put_u32(IEND_Bytes, pos, IEND_Chunk.len);
-    for(size_t i = 0; i < 4; i++) {
-        IEND_Bytes[pos++] = IEND_Chunk.type[i];
-    }
+    memcpy(IEND_Bytes + pos, IEND_Chunk.type, 4);
+    pos += 4;
     pos = put_u32(IEND_Bytes, pos, crc32(IEND_Bytes, IEND_Chunk.len));
-
-    // Scanlines
-    Scanline *scanlines = malloc(sizeof(Scanline)*canvas.h);
-    for(int i = 0; i < canvas.h; i++) {
-        scanlines[i].filter = 0;
-        // printf("Line %d: ", i);
-
-        scanlines[i].pixels = malloc(sizeof(PixelData)*canvas.w);
-        for(int j = 0; j < canvas.w; j++) {
-            Pixel pixel = canvas.pixels[i][j];
-            scanlines[i].pixels[j] = (PixelData){pixel.color.r, pixel.color.g, pixel.color.b};
-            // printf("(%d %d %d) ", pixel.color.r, pixel.color.g, pixel.color.b);
-        }
-        // puts("");
-    }
 
     // Debug only
     // printf("[INFO] IEND Bytes\n");
@@ -149,4 +139,87 @@ void SaveDrawing(char *fileName) {
     //     printf("%02X ", IEND_Bytes[i]);
     // }
     // puts("");
+
+    // Scanlines
+    size_t row_size = 1 + canvas.w*3;
+    size_t raw_size = row_size*canvas.h;
+    uint8_t *raw = malloc(raw_size);
+
+    pos = 0;
+    for(size_t i = 0; i < canvas.h; i++) {
+        raw[pos++] = 0;
+
+        for(int j = 0; j < canvas.w; j++) {
+            Color c = canvas.pixels[i][j].color;
+            raw[pos++] = c.r;
+            raw[pos++] = c.g;
+            raw[pos++] = c.b;
+        }
+    }
+
+    // ZLIB stream
+    ZlibStream zlibStream;
+    zlibStream.header = 0x7801; // IA assisted
+    zlibStream.block = 0x01;
+    // Converting len to little endian
+    zlibStream.len = (((raw_size << 8) & 0x00FF00) | (raw_size >> 8));
+    zlibStream.nlen = ~zlibStream.len;
+    zlibStream.adler32 = adler32(raw, raw_size);
+
+    // zlibStream bytes
+    const size_t IDAT_Size = 11 + raw_size;
+    pos = 0;
+    uint8_t *zlibStreamBytes = malloc(IDAT_Size);
+    pos = put_u16(zlibStreamBytes, pos, zlibStream.header);
+    pos = put_u8(zlibStreamBytes, pos, zlibStream.block);
+    pos = put_u16(zlibStreamBytes, pos, zlibStream.len);
+    pos = put_u16(zlibStreamBytes, pos, zlibStream.nlen);
+    memcpy(zlibStreamBytes + pos, raw, raw_size);
+    pos += raw_size;
+    pos = put_u32(zlibStreamBytes, pos, zlibStream.adler32);
+
+    // IDAT chunk
+    Chunk IDAT_Chunk = {
+        IDAT_Size,
+        "IDAT",
+    };
+
+    // IDAT bytes
+    uint8_t IDAT_Bytes[12 + IDAT_Size];
+    pos = 0;
+    pos = put_u32(IDAT_Bytes, pos, IDAT_Chunk.len);
+    memcpy(IDAT_Bytes + pos, IDAT_Chunk.type, 4);
+    pos += 4;
+    memcpy(IDAT_Bytes + pos, zlibStreamBytes, IDAT_Chunk.len);
+    pos += IDAT_Chunk.len;
+    pos = put_u32(IDAT_Bytes, pos, crc32(IDAT_Bytes, IDAT_Chunk.len));
+
+    // Debug
+    // printf("IDAT Bytes\n");
+    // for(size_t i = 0; i < pos; i++) {
+    //     printf("%02X ", IDAT_Bytes[i]);
+    // }
+    // puts("");
+
+    // Debug
+    // printf("[INFO] raw data size: %lu\n", raw_size);
+    // printf("[INFO] raw size hex: %04lX\n", raw_size);
+    // printf("[INFO] zlib len: %04X\n", zlibStream.len);
+    // printf("[INFO] zlib nlen: %04X\n", zlibStream.nlen);
+    // printf("[INFO] Adler32 Checksum: %u\n", zlibStream.adler32);
+
+    FILE *f = fopen(fileName, "wb");
+
+    if(f != NULL) {
+        fwrite(signature, 1, sizeof(signature), f);
+        fwrite(IHDR_Bytes, 1, sizeof(IHDR_Bytes), f);
+        fwrite(IDAT_Bytes, 1, sizeof(IDAT_Bytes), f);
+        fwrite(IEND_Bytes, 1, sizeof(IEND_Bytes), f);
+        fclose(f);
+    } else {
+        perror("Error opening file");
+    }
+
+    free(zlibStreamBytes);
+    free(raw);
 }
