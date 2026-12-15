@@ -44,7 +44,7 @@ static uint32_t crc32(uint8_t *buf, size_t len) {
     uint32_t crc = 0xFFFFFFFF;
 
     // Check agains chunk type and data
-    for(size_t i = 4; i < 4 + len; i++) {
+    for(size_t i = 4; i < 8 + len; i++) {
         crc ^= buf[i];
 
         for(int bit = 0; bit < 8; bit++) {
@@ -56,7 +56,7 @@ static uint32_t crc32(uint8_t *buf, size_t len) {
         }
     }
 
-    return crc & 0xFFFFFFFF;
+    return crc ^ 0xFFFFFFFF;
 }
 
 void SaveDrawing(char *fileName) {
@@ -98,9 +98,9 @@ void SaveDrawing(char *fileName) {
     pos = put_u32(IHDR_Bytes, pos, crc32(IHDR_Bytes, IHDR_Chunk.len));
 
     // Debug only
-    // printf("[Info] IHDR_Bytes\n");
-    // for(size_t i = 0; i < pos; i++) {
-    //     printf("%02X ", IHDR_Bytes[i]);
-    // }
-    // puts("");
+    printf("[Info] IHDR_Bytes\n");
+    for(size_t i = 0; i < pos; i++) {
+        printf("%02X ", IHDR_Bytes[i]);
+    }
+    puts("");
 }
