@@ -8,7 +8,7 @@
 
 States state = DRAWING;
 uint8_t written = 0;
-char fileName[FILE_NAME_MAX] = "\0";
+char fileName[FILE_NAME_MAX + 4] = "\0";
 
 int main(void) {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE);
