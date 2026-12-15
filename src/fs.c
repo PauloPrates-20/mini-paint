@@ -185,7 +185,7 @@ void SaveDrawing(char *fileName) {
     };
 
     // IDAT bytes
-    uint8_t IDAT_Bytes[12 + IDAT_Size];
+    uint8_t *IDAT_Bytes = malloc(12 + IDAT_Chunk.len);
     pos = 0;
     pos = put_u32(IDAT_Bytes, pos, IDAT_Chunk.len);
     memcpy(IDAT_Bytes + pos, IDAT_Chunk.type, 4);
@@ -220,6 +220,7 @@ void SaveDrawing(char *fileName) {
         perror("Error opening file");
     }
 
+    free(IDAT_Bytes);
     free(zlibStreamBytes);
     free(raw);
 }
