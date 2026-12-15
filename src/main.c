@@ -39,10 +39,12 @@ int main(void) {
                 fileName[written] = key;
                 fileName[written + 1] = '\0';
                 written++;
-            } else if(key == KEY_BACKSPACE) {
+            } else if(key == KEY_BACKSPACE && written > 0) {
                 fileName[--written] = '\0';
             } else if(key == KEY_ENTER || key == KEY_KP_ENTER) {
                 SaveDrawing(fileName);
+                written = 0;
+                fileName[0] = '\0';
                 state = DRAWING;
             }
         }
