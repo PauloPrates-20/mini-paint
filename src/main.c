@@ -39,6 +39,8 @@ int main(void) {
                 fileName[written] = key;
                 fileName[written + 1] = '\0';
                 written++;
+            } else if(key == KEY_BACKSPACE) {
+                fileName[--written] = '\0';
             } else if(key == KEY_ENTER || key == KEY_KP_ENTER) {
                 SaveDrawing(fileName);
                 state = DRAWING;
