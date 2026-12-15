@@ -9,7 +9,7 @@
 
 States state = DRAWING;
 uint8_t written = 0;
-char fileName[FILE_NAME_MAX + 4] = "\0";
+char fileName[FILE_NAME_MAX + 5] = "\0";
 
 int main(int argc, char **argv) {
     if(argc > 3) {

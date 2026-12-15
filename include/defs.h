@@ -29,6 +29,6 @@ typedef enum States {
 
 extern Tools tool;
 extern States state;
-extern char fileName[FILE_NAME_MAX + 4];
+extern char fileName[FILE_NAME_MAX + 5];
 
 #endif // _DEFS_H_
