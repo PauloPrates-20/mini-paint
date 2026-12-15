@@ -20,7 +20,6 @@ typedef struct IHDR {
 typedef struct Chunk {
     uint32_t len; // 4 bytes
     char type[4]; // 4 bytes
-    uint32_t crc; // 4 bytes
 } Chunk; // 12 bytes
 // IHDR 25 bytes;
 
@@ -98,9 +97,29 @@ void SaveDrawing(char *fileName) {
     pos = put_u32(IHDR_Bytes, pos, crc32(IHDR_Bytes, IHDR_Chunk.len));
 
     // Debug only
-    printf("[Info] IHDR_Bytes\n");
-    for(size_t i = 0; i < pos; i++) {
-        printf("%02X ", IHDR_Bytes[i]);
+    // printf("[Info] IHDR_Bytes\n");
+    // for(size_t i = 0; i < pos; i++) {
+    //     printf("%02X ", IHDR_Bytes[i]);
+    // }
+    // puts("");
+
+    // IEND chunk
+    Chunk IEND_Chunk = {
+        0,
+        "IEND",
+    };
+    pos = 0;
+    uint8_t IEND_Bytes[12] = {0};
+    pos = put_u32(IEND_Bytes, pos, IEND_Chunk.len);
+    for(size_t i = 0; i < 4; i++) {
+        IEND_Bytes[pos++] = IEND_Chunk.type[i];
     }
-    puts("");
+    pos = put_u32(IEND_Bytes, pos, crc32(IEND_Bytes, IEND_Chunk.len));
+
+    // Debug only
+    // printf("[INFO] IEND Bytes\n");
+    // for(size_t i = 0; i < pos; i++) {
+    //     printf("%02X ", IEND_Bytes[i]);
+    // }
+    // puts("");
 }
