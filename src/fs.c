@@ -22,6 +22,18 @@ typedef struct Chunk {
     char type[4]; // 4 bytes
 } Chunk; // 12 bytes
 // IHDR 25 bytes;
+// IEND 12 bytes;
+
+typedef struct PixelData {
+    uint8_t r;
+    uint8_t g;
+    uint8_t b;
+} PixelData;
+
+typedef struct Scanline {
+    uint8_t filter;
+    PixelData *pixels;
+} Scanline;
 
 static size_t put_u8(uint8_t *buf, size_t pos, uint8_t v) {
     buf[pos] = v;
@@ -115,6 +127,21 @@ void SaveDrawing(char *fileName) {
         IEND_Bytes[pos++] = IEND_Chunk.type[i];
     }
     pos = put_u32(IEND_Bytes, pos, crc32(IEND_Bytes, IEND_Chunk.len));
+
+    // Scanlines
+    Scanline *scanlines = malloc(sizeof(Scanline)*canvas.h);
+    for(int i = 0; i < canvas.h; i++) {
+        scanlines[i].filter = 0;
+        // printf("Line %d: ", i);
+
+        scanlines[i].pixels = malloc(sizeof(PixelData)*canvas.w);
+        for(int j = 0; j < canvas.w; j++) {
+            Pixel pixel = canvas.pixels[i][j];
+            scanlines[i].pixels[j] = (PixelData){pixel.color.r, pixel.color.g, pixel.color.b};
+            // printf("(%d %d %d) ", pixel.color.r, pixel.color.g, pixel.color.b);
+        }
+        // puts("");
+    }
 
     // Debug only
     // printf("[INFO] IEND Bytes\n");
